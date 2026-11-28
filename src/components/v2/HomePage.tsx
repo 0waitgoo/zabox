@@ -543,6 +543,26 @@ export default function HomePage({ onNavigate, store }: { onNavigate: (page: str
   const [previewOrder, setPreviewOrder] = useState<string[] | null>(null);
   /** 快速组搜集面板当前展开的组 id（2026-11-26）：null = 未展开 */
   const [quickGroupOpen, setQuickGroupOpen] = useState<string | null>(null);
+  /** 快速组按钮行容器（按钮＋面板都在其内；面板 absolute 但 DOM 上是容器后代，
+      contains() 能覆盖它；点外关闭就认这个容器） */
+  const quickGroupRowRef = useRef<HTMLDivElement>(null);
+
+  /* ---------- 快速组面板点外关闭（2026-11-29 用户令） ----------
+     点面板外面自动关闭；绝对不要加全屏遮罩——遮罩会挡住底下的组卡，
+     从面板拖站点到组卡就落不到组上。document 级 pointerdown 监听 + contains 判定：
+     目标不在按钮行容器内才关；拖动进行中（[data-drag-clone] 存在）不关，防多指/拖拽误触。
+     监听随面板开关挂载/卸载；点药丸本身是容器内，不会误关。 */
+  useEffect(() => {
+    if (!quickGroupOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (document.querySelector('[data-drag-clone]')) return;
+      if (quickGroupRowRef.current && !quickGroupRowRef.current.contains(e.target as Node)) {
+        setQuickGroupOpen(null);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [quickGroupOpen]);
   const displayOrder = previewOrder ?? baseOrder;
   /** 拖拽中的预览锚点（存储空间，key → 栏）：普通拖拽只有被拖卡一项，
    *  tab 拖出时含被拖组与另一组（另一组 = 组合原来的栏）。state 供渲染、ref 供拖拽逻辑同步读 */
@@ -1564,7 +1584,7 @@ export default function HomePage({ onNavigate, store }: { onNavigate: (page: str
       {/* 快速组（2026-11-26 用户令）：顶部一排不显眼的小药丸按钮，点开展开搜集面板；
           按钮行在顶栏下方居中（顶栏之下、卡片之上），不遮搜索框与顶栏按钮；
           面板挂在按钮行下方（QuickGroupPanel，absolute、无遮罩），拖拽可直达底下的组卡 */}
-      <div className="relative z-30 flex justify-center pb-2">
+      <div ref={quickGroupRowRef} className="relative z-30 flex justify-center pb-2">
         <div className="flex items-center gap-1 sm:gap-2">
           {QUICK_GROUPS.map((g) => {
             const Icon = QUICK_GROUP_ICONS[g.id] ?? Sparkles;

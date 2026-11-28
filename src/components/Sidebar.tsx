@@ -1,32 +1,94 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLang, setLang } from '../i18n/useLang';
-import type { Lang } from '../i18n/strings';
+import { LANGS } from '../i18n/strings';
 
-/** 语言切换（2026-10-31）：顶栏左上角 CN / EN 分段钮，切全站界面语言；只存本机。 */
+/**
+ * 语言切换（2026-10-31 分段钮；2026-11-29 改下拉框）：
+ * 按钮与下拉每行只显示语言自称（中文/English/日本語/한국어/Español），不要国旗
+ * （2026-11-29 用户令：很多地方都用英语，一面国旗代表不了一门语言）；
+ * 点一种即切换并关闭，点外侧或按 Esc 关闭，关闭后焦点回到按钮。只存本机。
+ * 下拉用 absolute 相对按钮容器定位（LeftRail 的 -translate-x-1/2 是 transform，
+ * fixed 后代会错位，absolute 相对 relative 容器不受影响）。
+ */
 export function LangToggle() {
   const { lang, t } = useLang();
-  const segCls = (isActive: boolean) =>
-    `px-2 py-1 rounded-full text-[11px] font-semibold leading-none transition-colors ${
- isActive ? 'bg-white text-black' : 'text-white/55 hover:text-white'
-    }`;
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const current = LANGS.find((l) => l.code === lang) ?? LANGS[0];
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open ]);
+
+  const wasOpenRef = useRef(false);
+  useEffect(() => {
+    if (!open && wasOpenRef.current) btnRef.current?.focus();
+    wasOpenRef.current = open;
+  }, [open ]);
+
   return (
-    <div
-      data-lang-toggle
-      role="group"
-      aria-label={t('topbar.lang')}
-      className="flex shrink-0 items-center gap-0.5 rounded-full border border-white/10 bg-white/5 p-0.5"
-    >
-      {(['zh', 'en'] as Lang[]).map((l) => (
-        <button
-          key={l}
-          type="button"
-          aria-pressed={lang === l}
-          onClick={() => setLang(l)}
-          className={segCls(lang === l)}
+    <div ref={wrapRef} data-lang-toggle className="relative shrink-0">
+      <button
+        ref={btnRef}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={t('topbar.lang')}
+        onClick={() => setOpen((v) => !v)}
+        className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[11px] font-semibold leading-none text-white transition-colors hover:bg-white/10"
+      >
+        <span>{current.name}</span>
+        <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true" className={`transition-transform ${open ? 'rotate-180' : ''}`}>
+          <path d="M1 2.5 L4 5.5 L7 2.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+        </svg>
+      </button>
+      {open && (
+        <div
+          role="menu"
+          aria-label={t('topbar.lang')}
+          data-lang-menu
+          className="absolute right-0 top-full z-50 mt-1.5 w-40 overflow-hidden rounded-xl border border-white/10 bg-[#17181c]/95 py-1 shadow-lg shadow-black/40 backdrop-blur"
         >
-          {l === 'zh' ? 'CN' : 'EN'}
-        </button>
-      ))}
+          {LANGS.map((l) => {
+            const active = l.code === lang;
+            return (
+              <button
+                key={l.code}
+                type="button"
+                role="menuitemradio"
+                aria-checked={active}
+                onClick={() => {
+                  setLang(l.code);
+                  setOpen(false);
+                }}
+                className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs transition-colors ${
+                  active ? 'bg-white/10 font-semibold text-white' : 'text-white/80 hover:bg-white/5 hover:text-white'
+                }`}
+              >
+                <span className="flex-1">{l.name}</span>
+                {active && (
+                  <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+                    <path d="M2 6.5 L4.8 9 L10 3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

@@ -80,6 +80,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 .btn-k{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--ink);color:var(--bg);border:1px solid var(--ink);border-radius:999px;padding:14px 28px;font-size:13.5px;font-weight:700;letter-spacing:.12em;min-height:50px;transition:.25s;white-space:nowrap}
 .btn-k:hover{background:transparent;color:var(--ink)}
 .btn-k:active{transform:scale(.97)}
+.btn-k.is-disabled{opacity:.45;pointer-events:none;cursor:default}
 .btn-w{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--bg);color:var(--ink);border:1px solid var(--bg);border-radius:999px;padding:14px 28px;font-size:13.5px;font-weight:700;letter-spacing:.12em;min-height:50px;transition:.25s;white-space:nowrap}
 .btn-w:hover{background:transparent;color:var(--bg)}
 .link-arrow{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;letter-spacing:.12em;padding:8px 0;min-height:50px}
@@ -222,7 +223,7 @@ footer .foot-grid{display:flex;gap:40px;flex-wrap:wrap;justify-content:space-bet
         <p class="hero-sub"><span data-t="heroSubMain">一只盒子，装下你的网页、信息和日程。</span> <span class="en mono" data-t="heroSubMono">MESSY, YET ORDERLY</span></p>
         <p class="hero-tags" data-t-html="heroTags"><b>网页导航</b> · <b>搜集整理</b> · <b>日程计划</b></p>
         <div class="hero-btns">
-          <a class="btn-k" href="#download" data-t="freeDownload">安装 Edge 扩展 ↓</a>
+          <a class="btn-k" href="#download" data-t="freeDownload">安装 Edge / Chrome 扩展 ↓</a>
           <a class="link-arrow" href="https://zahe.hiitun.top/web/" target="_blank" rel="noopener"><span data-t="openWeb">打开网页版</span> <span class="arr">→</span></a>
         </div>
       </div>
@@ -258,9 +259,10 @@ footer .foot-grid{display:flex;gap:40px;flex-wrap:wrap;justify-content:space-bet
     <p class="sec-label mono" data-t="dlLabel">03 — DOWNLOAD · 免费开源</p>
     <div class="seg" role="tablist" aria-label="下载入口">
       <button class="active" data-dl="0" data-t="tab0">Edge 扩展</button>
-      <button data-dl="1" data-t="tab1">网页版</button>
-      <button data-dl="2" data-t="tab2">离线版</button>
-      <a class="seg-dl" href="https://github.com/0waitgoo/zabox/releases/download/plan-desktop/_0.1.8_x64-setup.exe" target="_blank" rel="noopener" data-t="tab3">日程计划（桌面）</a>
+      <button data-dl="1" data-t="tab1">Chrome 扩展</button>
+      <button data-dl="2" data-t="tab2">网页版</button>
+      <button data-dl="3" data-t="tab3">离线版</button>
+      <a class="seg-dl" href="https://github.com/0waitgoo/zabox/releases/download/plan-desktop/_0.1.8_x64-setup.exe" target="_blank" rel="noopener" data-t="tab4">日程计划（桌面）</a>
     </div>
     <div class="dl-panel">
       <div>
@@ -297,7 +299,7 @@ footer .foot-grid{display:flex;gap:40px;flex-wrap:wrap;justify-content:space-bet
       <h2 data-t="heroTitle">杂，而有序</h2>
       <p class="cta-sub" data-t="heroSubMain">一只盒子，装下你的网页、信息和日程。</p>
       <div class="row">
-        <a class="btn-w" href="#download" data-t="freeDownload">安装 Edge 扩展 ↓</a>
+        <a class="btn-w" href="#download" data-t="freeDownload">安装 Edge / Chrome 扩展 ↓</a>
         <a class="link-arrow" href="https://zahe.hiitun.top/web/" target="_blank" rel="noopener"><span data-t="openWeb">打开网页版</span> <span class="arr">→</span></a>
       </div>
     </div>
@@ -477,14 +479,14 @@ footer .foot-grid{display:flex;gap:40px;flex-wrap:wrap;justify-content:space-bet
       heroSubMain:'一只盒子，装下你的网页、信息和日程。',
       heroSubMono:'MESSY, YET ORDERLY',
       heroTags:'<b>网页导航</b> · <b>搜集整理</b> · <b>日程计划</b>',
-      freeDownload:'安装 Edge 扩展 ↓',
+      freeDownload:'安装 Edge / Chrome 扩展 ↓',
       openWeb:'打开网页版',
       feat1:'导航', feat2:'搜集', feat3:'计划',
       presetLabel:'02 — PRESETS · 装好就能用',
       preset1:'设计师导航', preset2:'程序员导航', preset3:'娱乐电影导航',
       dlLabel:'03 — DOWNLOAD · 免费开源',
-      tab0:'Edge 扩展', tab1:'网页版', tab2:'离线版', tab3:'日程计划（桌面）',
-      dlNote:'离线版和桌面版只有日程计划，功能一致；完整功能请用 Edge 扩展或网页版。',
+      tab0:'Edge 扩展', tab1:'Chrome 扩展', tab2:'网页版', tab3:'离线版', tab4:'日程计划（桌面）',
+      dlNote:'离线版和桌面版只有日程计划，功能一致；完整功能请用 Edge / Chrome 扩展或网页版。',
       faqQ1:'收费吗？', faqA1:'免费开源，MIT 协议。',
       faqQ2:'数据存在哪里？', faqA2:'存在你自己的浏览器本地，登录后同步到你自己的 GitHub 私有仓。',
       faqQ3:'离线版怎么用？', faqA3:'和桌面版一致，只有日程计划。下载解压，双击 index.html 就能用，不用安装、不用联网。',
@@ -503,14 +505,14 @@ footer .foot-grid{display:flex;gap:40px;flex-wrap:wrap;justify-content:space-bet
       heroSubMain:'One box for your webpages, info and schedule.',
       heroSubMono:'杂，而有序',
       heroTags:'<b>Web Navigation</b> · <b>Collect &amp; Organize</b> · <b>Schedule &amp; Plans</b>',
-      freeDownload:'Get Edge Extension ↓',
+      freeDownload:'Get Edge / Chrome Extension ↓',
       openWeb:'Open Web Version',
       feat1:'Navigate', feat2:'Collect', feat3:'Plan',
       presetLabel:'02 — PRESETS · Ready to Use',
       preset1:'For Designers', preset2:'For Developers', preset3:'Entertainment & Movies',
       dlLabel:'03 — DOWNLOAD · Free & Open Source',
-      tab0:'Edge Extension', tab1:'Web', tab2:'Offline', tab3:'Plans (Desktop)',
-      dlNote:'Offline and Desktop are identical — schedule & plans only. For the full ZaBox, use the Edge extension or the web version.',
+      tab0:'Edge Extension', tab1:'Chrome Extension', tab2:'Web', tab3:'Offline', tab4:'Plans (Desktop)',
+      dlNote:'Offline and Desktop are identical — schedule & plans only. For the full ZaBox, use the Edge / Chrome extension or the web version.',
       faqQ1:'Is it free?', faqA1:'Free and open source, under the MIT license.',
       faqQ2:'Where is my data stored?', faqA2:'Locally in your own browser, and synced to your own private GitHub repo after you sign in.',
       faqQ3:'How does the offline version work?', faqA3:'Same as the desktop version — schedule & plans only. Download, unzip, and double-click index.html. No install, no internet needed.',
@@ -527,12 +529,14 @@ footer .foot-grid{display:flex;gap:40px;flex-wrap:wrap;justify-content:space-bet
   var DLS={
     cn:[
       {t:'Edge 浏览器扩展',badge:'',muted:false,d:'新标签页就是杂盒，网页导航、搜集整理、日程计划全都有。',b:'去商店安装',href:'https://microsoftedge.microsoft.com/addons/detail/kkjkajpmbplfkbjicconehklkaocmijg'},
+      {t:'Chrome 浏览器扩展',badge:'审核中',muted:true,d:'Chrome 版已提交 Chrome 应用商店审核，通过后即可安装。',b:'审核中',href:'',disabled:true}, // 审核通过后填商店链接 https://chrome.google.com/webstore/detail/mfceakoacgbocmghhomlooadnkdabpnc，改 b 为“去商店安装”、去掉 disabled
       {t:'网页版 · zahe.hiitun.top/web',badge:'',muted:false,d:'打开就用，网页导航、搜集整理、日程计划全都有，登录后自动同步。',b:'打开网页版 →',href:'https://zahe.hiitun.top/web/'},
       {t:'离线版',badge:'只有日程计划',muted:true,d:'和桌面版一致，只有日程计划。解压后双击 index.html 就能用，不用安装、不用联网。',b:'下载离线版 ↓',href:'/zabox-offline.zip',download:true},
       {t:'Windows 桌面版',badge:'只有日程计划',muted:true,d:'独立窗口，常驻桌面。只有日程计划，没有网页导航和搜集整理。',b:'下载桌面版 ↓'}
     ],
     en:[
       {t:'Edge Extension',badge:'',muted:false,d:'Your new tab is ZaBox — navigation, collect & organize, and schedule & plans, all included.',b:'Install from Store',href:'https://microsoftedge.microsoft.com/addons/detail/kkjkajpmbplfkbjicconehklkaocmijg'},
+      {t:'Chrome Extension',badge:'In Review',muted:true,d:'The Chrome version is under review in the Chrome Web Store. It will be installable once approved.',b:'In Review',href:'',disabled:true}, // 审核通过后填商店链接，改 b 为“Install from Store”、去掉 disabled
       {t:'Web Version · zahe.hiitun.top/web',badge:'',muted:false,d:'Open and use it right away — navigation, collect & organize, and schedule & plans, all included. Syncs after sign-in.',b:'Open Web Version →',href:'https://zahe.hiitun.top/web/'},
       {t:'Offline Version',badge:'Plans only',muted:true,d:'Identical to the desktop version — schedule & plans only. Unzip and double-click index.html. No internet needed.',b:'Download Offline ↓',href:'/zabox-offline.zip',download:true},
       {t:'Windows Desktop',badge:'Plans only',muted:true,d:'A standalone window, always on your desktop. Schedule & plans only — no navigation or collecting.',b:'Download Desktop ↓'}
@@ -549,7 +553,9 @@ footer .foot-grid{display:flex;gap:40px;flex-wrap:wrap;justify-content:space-bet
     document.getElementById('dpDesc').textContent=v.d;
     var btn=document.getElementById('dpBtn');
     btn.textContent=v.b;
-    btn.href=v.href||'https://zahe.hiitun.top/web/';
+    btn.classList.toggle('is-disabled',!!v.disabled);
+    if(v.disabled){btn.removeAttribute('href');}
+    else{btn.href=v.href||'https://zahe.hiitun.top/web/';}
     if(v.download){btn.setAttribute('download','');btn.removeAttribute('target');}
     else{btn.removeAttribute('download');btn.setAttribute('target','_blank');}
   }

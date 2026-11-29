@@ -5,11 +5,21 @@
 杂盒 ZaBox 是个人资料整理收录、任务计划与日程处理的新标签页主页。
 一个新标签页，把网站分门别类收好；预设导航选一个就能用；任务计划和日程走到哪跟到哪；数据只存本地。
 
-- 官网：https://zahe.hiitun.top/
-- 网页版：https://zahe.hiitun.top/web/
-- 隐私政策：https://zahe.hiitun.top/privacy.html
-- Edge 扩展：https://microsoftedge.microsoft.com/addons/detail/kkjkajpmbplfkbjicconehklkaocmijg
-- 开源仓库：https://github.com/0waitgoo/zabox
+## 链接
+
+### 产品
+
+- [杂盒官网介绍](https://zahe.hiitun.top/index.md)：杂盒主页与产品介绍——定位、功能、预设、下载与常见问题。
+- [网页版](https://zahe.hiitun.top/web.md)：浏览器里直接用的网页版主页，不用安装。
+
+### 文档
+
+- [隐私说明](https://zahe.hiitun.top/privacy.md)：个人数据只存本地、不收集、不上传；可选云同步走用户自己的仓库。
+
+### 外部
+
+- [Edge 扩展](https://microsoftedge.microsoft.com/addons/detail/kkjkajpmbplfkbjicconehklkaocmijg)：新标签页即杂盒主页，右键任意网页可加入主页。
+- [开源仓库](https://github.com/0waitgoo/zabox)：免费开源，MIT 协议。
 
 ## 功能
 
@@ -27,10 +37,7 @@
 - 同步只进用户自己的私有仓库（GitHub / Gitee），不经过开发者服务器。
 - 免费使用，没有付费墙。
 
-## English
+## Optional
 
-ZaBox is a personal start page for organizing websites, tasks and schedules.
-One new tab keeps your sites sorted into groups, with ready-made presets
-(Designer, Developer, Entertainment & Movies), to-dos, a calendar, a Dock,
-and one-click data rollback. Your data stays in your own browser by default;
-sync is optional via your own private GitHub or Gitee repo. Free to use.
+- [English](https://zahe.hiitun.top/llms-full.txt)：ZaBox is a personal start page for organizing websites, tasks and schedules. One new tab keeps your sites sorted into groups, with ready-made presets (Designer, Developer, Entertainment & Movies), to-dos, a calendar, a Dock, and one-click data rollback. Your data stays in your own browser by default; sync is optional via your own private GitHub or Gitee repo. Free to use.
+- [完整版](https://zahe.hiitun.top/llms-full.txt)：本站完整内容，包括全部功能说明与隐私说明全文。

@@ -54,7 +54,7 @@ function extensionAssets(): Plugin {
         side_panel: { default_path: 'web/index.html' },
         // background：右键菜单「添加到杂盒主页」的 service worker；contextMenus：注册该菜单
         background: { service_worker: 'background.js' },
-        permissions: ['storage', 'tabs', 'sidePanel', 'contextMenus'],
+        permissions: ['storage', 'tabs', 'sidePanel', 'contextMenus', 'search'],
         host_permissions: ['https://zahe.hiitun.top/*'],
         icons: {
           '16': 'icons/icon-16.png',
@@ -79,6 +79,11 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
+        // Chrome 商店驳回 Blue Argon（2026-11-30）：扩展包不允许含远程托管代码，
+        // @vercel/analytics/react 会把 https://va.vercel-scripts.com/v1/script.debug.js
+        // 打进产物；扩展构建把该包 alias 到空壳，统计代码根本不进包。
+        // 网站版 vite.config.ts 不用此 alias，照常用真统计。
+        '@vercel/analytics/react': path.resolve(__dirname, 'src/utils/noopAnalytics.tsx'),
       },
     },
     build: {

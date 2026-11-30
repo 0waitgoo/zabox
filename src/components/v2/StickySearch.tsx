@@ -10,12 +10,26 @@ import { displayGroupName } from '../../i18n/groupNames';
 import { SiteLogo } from './Card';
 import { useSiteDragSort } from './useSiteDragSort';
 
-/** 网页搜索引擎：回车默认引擎跟随界面语言（CN→百度，EN→Google），下拉底部两行始终可点 */
+/** 网页搜索引擎：网站版回车默认引擎跟随界面语言（CN→百度，EN→Google），下拉底部两行始终可点；
+    扩展版（2026-11-30 Chrome 商店驳回 Red Argon）必须用 chrome.search.query 走用户默认搜索引擎，不外跳百度/Google */
 type WebEngine = 'baidu' | 'google';
 const webSearchUrl = (engine: WebEngine, q: string): string =>
   engine === 'baidu'
     ? `https://www.baidu.com/s?wd=${encodeURIComponent(q)}`
     : `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+
+/** Chrome Search API：扩展内网页搜索走用户默认搜索引擎。按 tabAddBridge 的同款写法
+    取 chrome，不装 @types/chrome。注意官方默认 disposition 是 CURRENT_TAB，
+    必须显式传 NEW_TAB，结果才在新标签页打开（原网站版行为也是新标签页）。 */
+interface ChromeSearchApi {
+  search?: {
+    query?: (options: { text: string; disposition?: 'CURRENT_TAB' | 'NEW_TAB' | 'NEW_WINDOW' }) => void;
+  };
+}
+const getChromeSearchQuery = (): ((options: { text: string; disposition?: 'NEW_TAB' }) => void) | undefined => {
+  if (typeof window === 'undefined' || window.location.protocol !== 'chrome-extension:') return undefined;
+  return (globalThis as unknown as { chrome?: ChromeSearchApi }).chrome?.search?.query;
+};
 
 /**
  * 搜索（吸顶由 HomePage 的 sticky 容器负责，本组件只管搜索本身）。
@@ -28,7 +42,7 @@ const webSearchUrl = (engine: WebEngine, q: string): string =>
  * 下拉站点行可拖（2026-11-04 用户定）：按住拖动（与卡片拖拽同一套跨组手感，
  * 12px 激活、快照跟随、组卡/Dock 描边高亮）——落到主页组卡上把站点移到那个组，
  * 落到 Dock 栏只加引用、主页数据不动；落回原组或空白处取消。编组行与
- * “在 Baidu/Google 中搜索”两行不可拖；普通点击/回车行为不变，拖完的 click 被吞掉。
+ * 网页搜索行（网站版两行、扩展版一行）不可拖；普通点击/回车行为不变，拖完的 click 被吞掉。
  */
 export default function StickySearch({
   groups,
@@ -52,6 +66,10 @@ export default function StickySearch({
   const [activeIndex, setActiveIndex] = useState(-1);
   const { lang, t } = useLang();
   const defaultEngine: WebEngine = lang === 'en' ? 'google' : 'baidu';
+  // 扩展内（chrome-extension:// 页面且 chrome.search.query 可用）：网页搜索改走
+  // chrome.search.query，只传 text，浏览器用用户默认搜索引擎在新标签页打开结果
+  const extensionSearchQuery = getChromeSearchQuery();
+  const isExtensionSearch = typeof extensionSearchQuery === 'function';
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -148,6 +166,12 @@ export default function StickySearch({
   const openWebSearch = (engine: WebEngine) => {
     const q = query.trim();
     if (!q) return;
+    if (isExtensionSearch) {
+      // 只传 text + 显式 NEW_TAB：官方默认 disposition 是 CURRENT_TAB，不传会在当前标签页打开
+      extensionSearchQuery?.({ text: q, disposition: 'NEW_TAB' });
+      setOpen(false);
+      return;
+    }
     openSite(webSearchUrl(engine, q));
   };
 
@@ -211,7 +235,7 @@ export default function StickySearch({
               }
               if (e.key === 'Tab') setOpen(false);
             }}
-            placeholder={t('search.placeholder')}
+            placeholder={t(isExtensionSearch ? 'search.placeholderExt' : 'search.placeholder')}
             className="flex-1 bg-transparent outline-none text-sm sm:text-base placeholder:text-white/35 min-w-0"
           />
           {/* 2026-11-27 用户令：⌘K 视觉提示与 Ctrl+K / Cmd+K 聚焦快捷键均已删除（快捷键逻辑一并去掉，只留 Esc 关闭下拉） */}
@@ -276,7 +300,7 @@ export default function StickySearch({
 
               {results.sites.length > 0 && (
                 <div>
-                  <p className="px-3 pt-2 pb-1 text-[10px] font-medium tracking-wider text-white/50 uppercase">{t('search.sitesHeading')}</p>
+                  <p className="px-3 pt-2 pb-1 text-[10px] font-medium tracking-wider text-white/50 uppercase">{t(isExtensionSearch ? 'search.sitesHeadingExt' : 'search.sitesHeading')}</p>
                   {results.sites.map(({ site, group, matchedAlias }, index) => (
                     <button
                       id={`${listId}-${results.groups.length + index}`}
@@ -322,25 +346,39 @@ export default function StickySearch({
 
               <div className="mt-1 border-t border-white/10 pt-1">
                 <p className="px-3 pt-1.5 pb-1 text-[10px] font-medium tracking-wider text-white/50 uppercase">{t('search.webHeading')}</p>
-                {(['baidu', 'google'] as WebEngine[]).map((engine) => (
+                {isExtensionSearch ? (
                   <button
-                    key={engine}
-                    onClick={() => openWebSearch(engine)}
+                    onClick={() => openWebSearch(defaultEngine)}
                     className="w-full flex items-center gap-3 px-3 py-2 rounded-2xl hover:bg-white/8 text-left transition-colors"
                   >
                     <span className="w-8 h-8 rounded-lg bg-white/8 text-white/70 flex items-center justify-center shrink-0">
                       <Search size={15} />
                     </span>
                     <span className="flex-1 min-w-0 truncate text-sm">
-                      {t('search.searchOn', { engine: engine === 'baidu' ? 'Baidu' : 'Google', q: query.trim() })}
+                      {t('search.searchDefault', { q: query.trim() })}
                     </span>
-                    {engine === defaultEngine && (
-                      <span className="text-[9px] font-medium text-emerald-300 bg-emerald-500/15 px-1.5 py-0.5 rounded shrink-0">
-                        {t('search.defaultEngine')}
-                      </span>
-                    )}
                   </button>
-                ))}
+                ) : (
+                  (['baidu', 'google'] as WebEngine[]).map((engine) => (
+                    <button
+                      key={engine}
+                      onClick={() => openWebSearch(engine)}
+                      className="w-full flex items-center gap-3 px-3 py-2 rounded-2xl hover:bg-white/8 text-left transition-colors"
+                    >
+                      <span className="w-8 h-8 rounded-lg bg-white/8 text-white/70 flex items-center justify-center shrink-0">
+                        <Search size={15} />
+                      </span>
+                      <span className="flex-1 min-w-0 truncate text-sm">
+                        {t('search.searchOn', { engine: engine === 'baidu' ? 'Baidu' : 'Google', q: query.trim() })}
+                      </span>
+                      {engine === defaultEngine && (
+                        <span className="text-[9px] font-medium text-emerald-300 bg-emerald-500/15 px-1.5 py-0.5 rounded shrink-0">
+                          {t('search.defaultEngine')}
+                        </span>
+                      )}
+                    </button>
+                  ))
+                )}
               </div>
             </motion.div>
           )}

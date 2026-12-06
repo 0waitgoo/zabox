@@ -47,10 +47,11 @@ import { POSTER_FONT } from '../widgets/TimeWidget';
 
 /** 计划桌面版下载直链：滚动 Release「plan-desktop」的当前版 NSIS 安装包
  * （.github/workflows/plan-desktop.yml 上传，附件名以下划线开头；
- * 2026-11-01 经 GitHub API 核实为 0.1.8 版，与 src-tauri/tauri.conf.json 的 version 一致）。
+ * 2026-11-01 经 GitHub API 核实为 0.1.8 版，与 src-tauri/tauri.conf.json 的 version 一致；
+ * 2026-12-06 随 0.1.9 一起改）。
  * 新版发布后需随 tauri.conf.json 的 version 一起改；兜底见 README 的 Release 页地址。 */
 const PLAN_DESKTOP_DOWNLOAD_URL =
-  'https://github.com/0waitgoo/zabox/releases/download/plan-desktop/_0.1.8_x64-setup.exe';
+  'https://github.com/0waitgoo/zabox/releases/download/plan-desktop/_0.1.9_x64-setup.exe';
 
 export default function TaskCard({
   store,

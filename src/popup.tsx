@@ -23,10 +23,10 @@ import {
 
 const HOME_URL = 'https://zahe.hiitun.top/web/';
 
-/** 计划桌面版下载直链：与计划卡头部按钮同一地址（GitHub 滚动 Release「plan-desktop」0.1.8 版；
+/** 计划桌面版下载直链：与计划卡头部按钮同一地址（GitHub 滚动 Release「plan-desktop」0.1.9 版；
  * 中文界面走 Gitee 的口径待 Gitee 上有了发行版再接——Gitee 公开核查暂无 zabox 仓库） */
 const PLAN_DESKTOP_DOWNLOAD_URL =
-  'https://github.com/0waitgoo/zabox/releases/download/plan-desktop/_0.1.8_x64-setup.exe';
+  'https://github.com/0waitgoo/zabox/releases/download/plan-desktop/_0.1.9_x64-setup.exe';
 
 /** 色板 = 字母图标同一块 8 色板（与表单选色/自动取色共用）；不选 = 自动配色 */
 

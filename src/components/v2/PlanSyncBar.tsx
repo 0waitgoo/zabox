@@ -6,6 +6,8 @@ import type { LocalStore } from '../../store/localStore';
 import {
   ghGetFile,
   ghPutFile,
+  loadGithubSyncMeta,
+  saveGithubSyncMeta,
   type GithubSyncConfig,
 } from '../../store/githubSync';
 import { packDataEnvelope, restoreWidgetStorage } from '../../store/widgetStorage';
@@ -92,6 +94,35 @@ export default function PlanSyncBar({
     setToken(t);
     try {
       localStorage.setItem(TOKEN_KEY, t);
+    } catch {
+      /* 忽略 */
+    }
+    bridgeNoteRemoteMeta(t.trim());
+  };
+
+  /**
+   * 笔记附件同步桥接（2026-12-06）：笔记附件（noteRemote）读的是共享 GitHub 配置
+   * ainav-github-sync-v1，只有网站 DataMenu 会写它；桌面登录的 token 只存在
+   * zabox-plan-sync-token 时，附件上传/下载/本机迁移全部静默不走（getActiveNoteSync
+   * 返回 null），笔记文字本身随 store 同步不受影响。
+   * 这里把桌面 token 桥接进共享配置（owner/repo 与桌面同步栏一致，authMode 走
+   * 'oauth'——桌面登录本就是 GitHub OAuth 换来的 token，loadGithubSyncMeta 在非
+   * 扩展构建只接受 oauth 口径）。只补 owner/repo/branch/path/token/enabled，
+   * lastSha/baseUpdatedAt/lastSyncedAt 沿用旧值，不动同步栏自己的判断。
+   */
+  const bridgeNoteRemoteMeta = (t: string) => {
+    try {
+      const prev = loadGithubSyncMeta();
+      saveGithubSyncMeta({
+        ...prev,
+        enabled: t.length > 0,
+        owner: '0waitgoo',
+        repo: 'ainav-data',
+        branch: 'main',
+        path: 'ainav-data.json',
+        token: t,
+        authMode: 'oauth',
+      });
     } catch {
       /* 忽略 */
     }
@@ -192,6 +223,14 @@ export default function PlanSyncBar({
     if (!loadToken()) void startLogin();
   }, [autoLogin]);
 
+  // 老用户补桥接：此前版本登录的 token 已在 zabox-plan-sync-token 里，但共享
+  // 配置 ainav-github-sync-v1 从没写过，启动时补写一次，笔记附件同步即通。
+  useEffect(() => {
+    const t = loadToken();
+    if (t.trim()) bridgeNoteRemoteMeta(t.trim());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const syncRef = useRef(sync);
   syncRef.current = sync;
 
@@ -220,8 +259,7 @@ export default function PlanSyncBar({
     setStatus('登录已取消');
   };
   const relogin = () => {
-    try { localStorage.removeItem(TOKEN_KEY); } catch { /* local storage unavailable */ }
-    setToken('');
+    saveToken('');
     saveSha(null);
     void startLogin();
   };

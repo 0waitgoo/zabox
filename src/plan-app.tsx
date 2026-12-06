@@ -41,6 +41,19 @@ applyDisplayPrefs(loadDisplayPrefs());
 
 const OPACITY_KEY = 'zabox-plan-opacity';
 const THEME_KEY = 'zabox-plan-theme';
+const TAB_KEY = 'zabox-plan-tab';
+
+/** 桌面工作区 tab 记忆（2026-12-06）：网页全窗页用 ainav-plan-card-tab 记
+ *  计划/日程表/推进表，桌面版此前只放 React state、重启回到待办；这里用桌面
+ *  自己的 key 持久化（值 task/timeline/month，与 DesktopPlanWorkspace 一致）。 */
+function loadTab(): WorkspaceTab {
+  try {
+    const saved = localStorage.getItem(TAB_KEY);
+    return saved === 'timeline' || saved === 'month' ? saved : 'task';
+  } catch {
+    return 'task';
+  }
+}
 
 export type PlanTheme = 'dark' | 'light';
 
@@ -121,7 +134,14 @@ function PlanApp() {
   const [aiView, setAiView] = useState<'main' | 'ai'>('main');
   const [createMenu, setCreateMenu] = useState<{ x: number; y: number } | null>(null);
   const closeCreateMenu = useCallback(() => setCreateMenu(null), []);
-  const [activeSection, setActiveSection] = useState<WorkspaceTab>('task');
+  const [activeSection, setActiveSection] = useState<WorkspaceTab>(loadTab);
+  useEffect(() => {
+    try {
+      localStorage.setItem(TAB_KEY, activeSection);
+    } catch {
+      /* 忽略 */
+    }
+  }, [activeSection]);
   const [createTarget, setCreateTarget] = useState<CreateKind | null>(null);
   const [windowError, setWindowError] = useState<string | null>(null);
   const controllerRef = useRef<DesktopWindowController | null>(null);

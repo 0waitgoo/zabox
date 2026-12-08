@@ -64,6 +64,9 @@ function extensionAssets(): Plugin {
         },
       };
       fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+      // 嵌套 zip 根治（2026-12-08）：public/ 整体拷贝会把离线包 zabox-offline.zip
+      // 带进 dist-ext，商店打包须手动排除、漏了就嵌套；构建收尾直接删掉，包里永不再有它。
+      fs.rmSync(path.join(outDir, 'zabox-offline.zip'), { force: true });
     },
   };
 }

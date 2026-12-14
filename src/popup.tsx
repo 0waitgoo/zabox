@@ -50,15 +50,18 @@ interface ChromeApi {
 const getChrome = (): ChromeApi | undefined =>
   (globalThis as unknown as { chrome?: ChromeApi }).chrome;
 
-/** 取当前浏览的网页：全部标签里按最近访问取第一个 http(s) 页（排除扩展/浏览器内页） */
+/** 取当前浏览的网页：当前窗口活动标签优先，否则本窗口最近访问的 http(s) 页（排除扩展/浏览器内页） */
 async function getCurrentPage(): Promise<{ url: string; title: string } | null> {
   const c = getChrome();
   if (!c?.tabs?.query) return null;
   try {
-    const tabs = await c.tabs.query({});
-    const pages = tabs.filter(
-      (t) => t.url && /^https?:\/\//.test(t.url) && !t.url.startsWith('chrome-extension://'),
-    );
+    // 先只看当前窗口活动标签；活动页不是网页时，才在本窗口里找最近访问的 http(s) 页。
+    // 不再查询其他窗口的标签列表。
+    const active = await c.tabs.query({ active: true, currentWindow: true });
+    const isPage = (t: ExtTab) =>
+      Boolean(t.url && /^https?:\/\//.test(t.url) && !t.url.startsWith('chrome-extension://'));
+    const tabs = active.some(isPage) ? active : await c.tabs.query({ currentWindow: true });
+    const pages = tabs.filter(isPage);
     if (!pages.length) return null;
     pages.sort((a, b) => (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0) || Number(b.active ?? false) - Number(a.active ?? false));
     const top = pages[0];

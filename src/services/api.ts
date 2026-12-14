@@ -69,7 +69,7 @@ export async function fetchTrends(): Promise<TrendsResult> {
   }
 }
 
-/** 本机公网 IP＋IP 归属地（时间小组件，2026-11-21 IP、2026-11-22 归属地）：走自家 /api?type=ip，不直连第三方，网站与扩展同路 */
+/** 本机公网 IP＋粗略位置：仅由时间小组件在用户点按后调用自家 /api?type=ip；服务端只读 Vercel 请求头。 */
 export interface IpGeo { ip: string; lat?: number; lon?: number; city?: string }
 export async function fetchIp(): Promise<IpGeo | null> {
   try {

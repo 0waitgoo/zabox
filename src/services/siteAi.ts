@@ -10,6 +10,7 @@
  */
 
 import { API_BASE } from './apiBase';
+import { assertHttpsAiUrl, isHttpsAiUrl } from './aiUrl';
 import { canUseAi, recordAiUse } from './aiDailyLimit';
 import { clampGroupName, type NavGroup } from '../data/groups';
 
@@ -69,11 +70,13 @@ export function loadSiteAiConfig(): SiteAiConfig {
   };
 }
 
-export function saveSiteAiConfig(cfg: SiteAiConfig): void {
+export function saveSiteAiConfig(cfg: SiteAiConfig): boolean {
+  if (cfg.baseUrl.trim() && !isHttpsAiUrl(cfg.baseUrl)) return false;
   try {
     localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+    return true;
   } catch {
-    /* 忽略 */
+    return false;
   }
 }
 
@@ -103,6 +106,7 @@ export async function callSiteAi(
   signal?: AbortSignal,
   opts?: { countUsage?: boolean },
 ): Promise<string> {
+  assertHttpsAiUrl(cfg.baseUrl);
   const countUsage = opts?.countUsage !== false;
   if (countUsage && !canUseAi()) throw new Error(AI_DAILY_LIMIT_ERROR);
   const content = await callSiteAiOnce(cfg, messages, signal);
@@ -492,6 +496,7 @@ function parseModelList(json: unknown): string[] {
  * 失败原因明说，绝不静默：调用前调用方须先确认地址与口令已填。
  */
 export async function fetchSiteAiModels(cfg: SiteAiConfig, signal?: AbortSignal): Promise<string[]> {
+  assertHttpsAiUrl(cfg.baseUrl);
   const base = cfg.baseUrl.replace(/\/+$/, '');
   try {
     const res = await fetch(`${base}/models`, {

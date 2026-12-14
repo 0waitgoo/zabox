@@ -11,6 +11,7 @@ import {
   type AiProvider,
 } from './planAiConfig';
 import type { PlanTheme } from '../../plan-app';
+import { isHttpsAiUrl } from '../../services/aiUrl';
 
 /**
  * 桌面计划应用的设置页（第 4 轮）：外观与 AI 接口聚合在这里，标题栏只留一个设置按钮。
@@ -62,6 +63,7 @@ export default function PlanSettings({
   const { t } = useLang();
   const [cfg, setCfg] = useState<AiConfig>(loadAiConfig);
   const [saved, setSaved] = useState(false);
+  const [aiUrlError, setAiUrlError] = useState(false);
   const [websiteError, setWebsiteError] = useState(false);
   const light = theme === 'light';
 
@@ -89,8 +91,13 @@ export default function PlanSettings({
   };
 
   const save = () => {
-    saveAiConfig({ ...cfg, baseUrl: cfg.baseUrl.trim(), model: cfg.model.trim() });
-    setSaved(true);
+    if (cfg.baseUrl.trim() && !isHttpsAiUrl(cfg.baseUrl)) {
+      setSaved(false);
+      setAiUrlError(true);
+      return;
+    }
+    setAiUrlError(false);
+    setSaved(saveAiConfig({ ...cfg, baseUrl: cfg.baseUrl.trim(), model: cfg.model.trim() }));
   };
 
   return (
@@ -233,6 +240,7 @@ export default function PlanSettings({
             onChange={(e) => {
               setCfg((c) => ({ ...c, baseUrl: e.target.value }));
               setSaved(false);
+              setAiUrlError(false);
             }}
             placeholder="https://api.deepseek.com/v1"
             className={inputCls}
@@ -274,6 +282,7 @@ export default function PlanSettings({
             {t('plan.save')}
           </button>
           {saved && <span className="text-xs text-emerald-500">{t('plan.savedLocal')}</span>}
+          {aiUrlError && <span className="text-xs text-red-500">{t('ai.httpsOnly')}</span>}
         </div>
       </section>
       <section className="flex flex-col gap-3">

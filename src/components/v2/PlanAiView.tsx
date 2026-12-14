@@ -3,6 +3,7 @@ import { fetch as tauriFetch } from '@tauri-apps/plugin-http';
 import type { LocalStore } from '../../store/localStore';
 import { useLang } from '../../i18n/useLang';
 import { loadAiConfig } from './planAiConfig';
+import { isHttpsAiUrl } from '../../services/aiUrl';
 import { AI_DAILY_LIMIT, canUseAi, getAiDailyRemaining, recordAiUse } from '../../services/aiDailyLimit';
 import type { PlanTheme } from '../../plan-app';
 
@@ -70,6 +71,10 @@ export default function PlanAiView({
 
   const generate = async () => {
     if (!hasKey || busy) return;
+    if (!isHttpsAiUrl(cfg.baseUrl)) {
+      setStatus(t('ai.httpsOnly'));
+      return;
+    }
     if (!canUseAi()) {
       setStatus(t('plan.aiStatusDailyLimit'));
       return;

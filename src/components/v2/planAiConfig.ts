@@ -5,6 +5,8 @@
  * 桌面 AI 整理直接调配置的 chat completions 接口，不走网站 /api。
  */
 
+import { isHttpsAiUrl } from '../../services/aiUrl';
+
 export type AiProvider = 'deepseek' | 'openai' | 'custom';
 
 export interface AiConfig {
@@ -61,10 +63,12 @@ export function loadAiConfig(): AiConfig {
   };
 }
 
-export function saveAiConfig(cfg: AiConfig): void {
+export function saveAiConfig(cfg: AiConfig): boolean {
+  if (cfg.baseUrl.trim() && !isHttpsAiUrl(cfg.baseUrl)) return false;
   try {
     localStorage.setItem(KEY, JSON.stringify(cfg));
+    return true;
   } catch {
-    /* 忽略 */
+    return false;
   }
 }

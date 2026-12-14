@@ -248,9 +248,9 @@ export const WIDGET_DEFINITIONS: WidgetDefinition[] = [
     icon: Clock,
     supportedSizes: ALL_SIZES,
     defaultLayout: DEFAULT_WIDGET_LAYOUTS.time,
-    // 只显示本机公网 IP：走自家 /api?type=ip（网站与扩展同路），不直连第三方、不显示地址/经纬度
+    // 位置默认不查询；用户点按后才走自家 /api?type=ip，服务端只读 Vercel 请求头
     network: [
-      { endpoint: '/api?type=ip', purpose: '取本机公网 IP 显示（走自家 /api，不直连第三方）', purposeKey: 'widget.netIp' },
+      { endpoint: '/api?type=ip', purpose: '点击后才通过自家 /api 显示 IP 粗略位置（Vercel 请求头）', purposeKey: 'widget.netIp' },
     ],
     // 提醒句是组件自有数据，与站点数据无关，独立迭代更稳妥
     storage: { own: 'ainav-widget-time-data', reason: '提醒句是组件自有数据，与站点数据无关，独立迭代更稳妥', reasonKey: 'widget.storageTimeReason' },

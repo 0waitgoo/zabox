@@ -49,6 +49,7 @@ import {
   type SiteAiProvider,
 } from '../../services/siteAi';
 import { AI_DAILY_LIMIT, canUseAi, getAiDailyRemaining } from '../../services/aiDailyLimit';
+import { isHttpsAiUrl } from '../../services/aiUrl';
 
 type Mode = 'categorize' | 'collect' | 'fill';
 type Phase = 'idle' | 'thinking' | 'error' | 'review' | 'done';
@@ -421,6 +422,11 @@ function mergeAiTagSuggestions(noSug: TagFillHit[], plan: Map<string, string[]>)
   };
 
   const saveConfig = () => {
+    if (cfg.baseUrl.trim() && !isHttpsAiUrl(cfg.baseUrl)) {
+      setTestOk(false);
+      setStatus(t('ai.httpsOnly'));
+      return;
+    }
     saveSiteAiConfig(cfg);
     setTestOk(false);
     if (siteAiConfigured(cfg)) {

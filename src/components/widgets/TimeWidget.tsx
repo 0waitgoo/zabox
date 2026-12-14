@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { MapPin } from 'lucide-react';
+import { EyeOff, MapPin } from 'lucide-react';
 import { useLang } from '../../i18n/useLang';
 import { fetchIp } from '../../services/api';
 import type { IpGeo } from '../../services/api';
@@ -14,8 +14,8 @@ import type { WidgetLayout } from '../../store/localStore';
  * 四种版式（1x1 紧凑 / 2x1 横排 / 1x2 大字 / 2x2 双栏）× 两种风格共 8 种组合。
  * 无标题栏（纯海报）；提醒输入无下划线。
  * 字阶（平面设计口径）：眉标 10px/宽距/中粗 → 主数字 900 → 时间 800 → 次级 700 → 正文 400，黑白灰三档。
- * 位置行（2026-11-22 用户令）：IP 归属地（服务端 /api?type=ip 调 ip-api.com 查，失败回落只显示 IP），
- * 显示为图钉 ICON＋英文缩写经纬度（1 位小数＋°，如 N 1.3° E 103.9°）＋城市名；点按复制时间＋位置。每次打开现取，不存。
+ * 位置行：默认不查询；用户每次加载后明确点按，才向自家 /api?type=ip 取 Vercel 请求头里的
+ * IP 粗略城市/经纬度（无头时只显示 IP），可随时隐藏。显示为图钉＋经纬度＋城市名，点按复制；不存。
  * 提醒句与风格是组件自有数据，存独立 key（ainav-widget-time-data），不进主仓、不参与同步。
  * 海报就是纯黑，不挂底色层（故不接 tint）。
  */
@@ -393,7 +393,7 @@ export default function TimeWidget({
   const [now, setNow] = useState(() => new Date());
   const [data, setData] = useState<TimeWidgetData>(loadData);
   const [geo, setGeo] = useState<IpGeo | null>(null);
-  const [ipState, setIpState] = useState<'loading' | 'ok' | 'error'>('loading');
+  const [ipState, setIpState] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
   const [copied, setCopied] = useState(false);
   const style = data.style ?? 'poster';
 
@@ -410,7 +410,7 @@ export default function TimeWidget({
     }
   }, [data]);
 
-  /** 位置：每次打开现取（走自家 /api，不直连第三方），失败可点重试 */
+  /** 位置只在用户明确点按后查询（不记同意、不自动请求）；失败可点重试，可随时隐藏。 */
   const loadIp = async () => {
     setIpState('loading');
     const v = await fetchIp();
@@ -421,10 +421,11 @@ export default function TimeWidget({
       setIpState('error');
     }
   };
-  useEffect(() => {
-    loadIp();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const hideIp = () => {
+    setGeo(null);
+    setCopied(false);
+    setIpState('idle');
+  };
 
   const cols = phone ? 1 : layout.colSpan;
   const tall = layout.heightUnits === 2;
@@ -478,15 +479,32 @@ export default function TimeWidget({
         <span className="tabular-nums">{locText}</span>
         <span className="shrink-0 text-[11px] text-white/35">{copied ? t('widget.timeCopied') : t('widget.timeTapCopy')}</span>
       </button>
+      <button
+        type="button"
+        data-time-location-hide
+        onClick={hideIp}
+        aria-label={t('widget.timeHideLocation')}
+        title={t('widget.timeHideLocation')}
+        className="shrink-0 p-0.5 text-white/35 hover:text-white transition-colors"
+      >
+        <EyeOff size={12} />
+      </button>
     </div>
   ) : (
     <button
+      type="button"
+      data-time-location-show
       onClick={loadIp}
       disabled={ipState === 'loading'}
+      title={t('widget.netIp')}
       className="flex items-center gap-1.5 text-[13px] text-[#6B6B6B] hover:text-white transition-colors disabled:opacity-60"
     >
       <MapPin size={13} className="shrink-0" />
-      {ipState === 'loading' ? t('widget.timeIpLoading') : t('widget.timeIpError')}
+      {ipState === 'loading'
+        ? t('widget.timeIpLoading')
+        : ipState === 'error'
+          ? t('widget.timeIpError')
+          : t('widget.timeShowLocation')}
     </button>
   );
 

@@ -3,7 +3,7 @@
 > 杂，而有序。
 
 杂盒 ZaBox 是个人资料整理收录、任务计划与日程处理的新标签页主页。
-一个新标签页，把网站分门别类收好；预设导航选一个就能用；任务计划和日程走到哪跟到哪；数据只存本地。
+一个新标签页，把网站分门别类收好；预设导航选一个就能用；任务计划和日程走到哪跟到哪；数据默认存本地。
 
 ## 链接
 
@@ -14,7 +14,7 @@
 
 ### 文档
 
-- [隐私说明](https://zahe.hiitun.top/privacy.md)：个人数据只存本地、不收集、不上传；可选云同步走用户自己的仓库。
+- [隐私说明](https://zahe.hiitun.top/privacy.md)：本地优先；点按后才显示 IP 粗略位置，可选 HTTPS AI 与用户自己的私有仓库同步，完整数据流见政策。
 
 ### 外部
 
@@ -35,10 +35,10 @@
 ## 数据与隐私
 
 - 用户数据默认只存在用户自己的浏览器本地。
-- 同步只进用户自己的私有仓库（GitHub / Gitee），不经过开发者服务器。
+- 同步数据进用户自己的私有仓库（GitHub / Gitee）；网站 OAuth 授权码/Gitee 刷新令牌经自家 API 转发且不存储。
 - 免费使用，没有付费墙。
 
 ## Optional
 
 - [English](https://zahe.hiitun.top/llms-full.txt)：ZaBox is a personal start page for organizing websites, tasks and schedules. One new tab keeps your sites sorted into groups, with ready-made presets (Designer, Developer, Entertainment & Movies), to-dos, a calendar, a Dock, and one-click data rollback. Your data stays in your own browser by default; sync is optional via your own private GitHub or Gitee repo. Free to use.
-- [完整版](https://zahe.hiitun.top/llms-full.txt)：本站完整内容，包括全部功能说明与隐私说明全文。
+- [完整版](https://zahe.hiitun.top/llms-full.txt)：本站完整内容，包括全部功能说明与隐私摘要。

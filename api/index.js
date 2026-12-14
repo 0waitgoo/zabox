@@ -37,6 +37,28 @@ let isInitialized = false;
  * 刷新全失败时返回最近一次成功缓存并标 stale + 原 updatedAt；无缓存时返回失败，
  * 前端显示空态——旧版写死的 #Sora/12.4万 等模拟数据已删除，绝不再上屏。 */
 
+
+/** Vercel 请求头里的 IP 粗略位置（2026-12-14）：不调第三方、不存、不记请求体。
+ * 本地 Express 没有这些头时返回 null，调用方只回 IP。城市头可能是 URL 编码。 */
+function vercelGeoFromHeaders(headers) {
+  const lat = Number(headers['x-vercel-ip-latitude']);
+  const lon = Number(headers['x-vercel-ip-longitude']);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
+  let city = typeof headers['x-vercel-ip-city'] === 'string' ? headers['x-vercel-ip-city'] : '';
+  try { city = decodeURIComponent(city); } catch { /* 头不是合法编码时原样显示 */ }
+  return { lat, lon, city };
+}
+
+/** AI 中转只许 HTTPS 地址（保存/客户端调用之外，服务端再守一道）。 */
+function isHttpsUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && Boolean(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
 const TRENDS_TTL_MS = 10 * 60 * 1000;
 const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
 
@@ -320,28 +342,14 @@ export default async function handler(req, res) {
     }
 
     if (type === 'ip') {
-      // 本机公网 IP＋IP 归属地（时间小组件，2026-11-21 IP、2026-11-22 归属地）：
-      // 取请求头第一跳，不存、不记日志；归属地走 ip-api.com（免费、无 Key），失败只回 IP
+      // 用户在时间小组件点按后才请求：只读请求头第一跳与 Vercel 粗略地理头，
+      // 不调第三方定位服务、不存、不记请求体；无地理头时只回 IP。
       const forwarded = req.headers['x-forwarded-for'];
       const ip = (typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : '')
         || req.headers['x-real-ip']
         || req.socket?.remoteAddress
         || '';
-      let geo = null;
-      if (ip && !ip.startsWith('127.') && ip !== '::1' && !ip.startsWith('10.') && !ip.startsWith('192.168.')) {
-        try {
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 3000);
-          const r = await fetch(`http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,city,lat,lon`, { signal: controller.signal });
-          clearTimeout(timer);
-          const g = await r.json();
-          if (g && g.status === 'success' && typeof g.lat === 'number' && typeof g.lon === 'number') {
-            geo = { lat: g.lat, lon: g.lon, city: typeof g.city === 'string' ? g.city : '' };
-          }
-        } catch {
-          /* 归属地查不到只回 IP，不影响显示 */
-        }
-      }
+      const geo = vercelGeoFromHeaders(req.headers);
       return res.status(200).json({ success: true, ip, ...(geo ? { lat: geo.lat, lon: geo.lon, city: geo.city } : {}) });
     }
 
@@ -385,7 +393,7 @@ export default async function handler(req, res) {
     if (action === 'ai-chat') {
       const { baseUrl, model, key, messages } = req.body || {};
       if (
-        typeof baseUrl !== 'string' || !/^https?:\/\//i.test(baseUrl) ||
+        typeof baseUrl !== 'string' || !isHttpsUrl(baseUrl) ||
         typeof model !== 'string' || !model.trim() ||
         typeof key !== 'string' || !key.trim() ||
         !Array.isArray(messages) || messages.length === 0
@@ -425,7 +433,7 @@ export default async function handler(req, res) {
     if (action === 'ai-models') {
       const { baseUrl, key } = req.body || {};
       if (
-        typeof baseUrl !== 'string' || !/^https?:\/\//i.test(baseUrl) ||
+        typeof baseUrl !== 'string' || !isHttpsUrl(baseUrl) ||
         typeof key !== 'string' || !key.trim()
       ) {
         return res.status(400).json({ success: false, error: '参数不完整' });

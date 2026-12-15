@@ -3,12 +3,14 @@
 # 杂盒 ZaBox
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.0.16-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-2.0.17-blue.svg)](package.json)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-**杂盒 ZaBox 是一个本地优先的个人起始页：把常用网站、资讯、任务计划、文件工具和时间小组件收进一个新标签页，杂，而有序。**
+**打开新标签页，你常用的网站、待办和日程已经整齐摆好——杂，而有序。**
 
-在线体验：https://zahe.hiitun.top
+杂盒 ZaBox 是免费开源的新标签页工作台：一只盒子，收齐你搜集的网页、整理的信息和日程计划。数据默认存在你自己的浏览器里，不用注册账号。
+
+**[安装 Edge 扩展](https://microsoftedge.microsoft.com/addons/detail/kkjkajpmbplfkbjicconehklkaocmijg) · [安装 Chrome 扩展](https://chrome.google.com/webstore/detail/mfceakoacgbocmghhomlooadnkdabpnc) · [打开网页版](https://zahe.hiitun.top)**
 
 联系维护者：微信 **waitgoo** · 邮箱 **379941321@qq.com**
 
@@ -22,6 +24,7 @@
 - **没有开发者账号，本地优先**。编组、站点、计划、设置默认存在你自己的浏览器里；可选同步走你自己的文件或 GitHub/Gitee 私有仓库，可选 AI、点按显示粗略位置等联网细节见[隐私政策](https://zahe.hiitun.top/privacy.html)。
 - **网站一多也不怕找不到**。编组加拼音搜索，几百个站点也能一眼定位。
 - **不止是导航**。计划、资讯、文件工具都在同一页，不用来回切换。
+- **装好就能用**。内置设计师、程序员、娱乐电影预设导航，之后按自己的习惯改；界面支持中文、English、日本語、한국어、Español。
 
 ## 功能亮点
 
@@ -33,7 +36,7 @@
 
 **搜索**
 
-顶部搜索框支持中文、拼音首字母（输入 `db` 找豆包）与别名直达，下拉即时预览，回车打开。
+顶部搜索框支持中文、拼音首字母与别名直达，下拉即时预览，回车打开。
 
 **计划**
 
@@ -43,7 +46,7 @@
 
 **资讯**
 
-AI 资讯、热门话题（微博加百度双源）。
+AI 资讯、热门话题。
 
 **文件工具（全部本地运行，文件不上传）**
 
@@ -52,7 +55,7 @@ PDF 转图片、PDF 转长图、图片转 PDF、PDF 转 TXT、PDF 合并、PDF �
 **外观**
 
 - 暗夜、白天、液态玻璃三档，可调卡片透明度。
-- 六套预设：默认、设计师、程序员、工具、娱乐、我的。改动会自动保存为「我的」预设。
+- 预设导航：设计师、程序员、娱乐电影，装好就能用；改动会自动保存为「我的」预设。
 - 背景：星云紫、斑驳光影、深海蓝（可自选纯色），也可以上传本地图片作背景，图片只存本机。
 
 **小组件**
@@ -68,12 +71,16 @@ PDF 转图片、PDF 转长图、图片转 PDF、PDF 转 TXT、PDF 合并、PDF �
 **多端**
 
 - 网站版：在线即用，也支持安装为 PWA。
-- 浏览器扩展：新标签页扩展，已提交 Edge 扩展商店审核；Chrome 商店待上架。
+- 浏览器扩展：新标签页扩展，[Edge](https://microsoftedge.microsoft.com/addons/detail/kkjkajpmbplfkbjicconehklkaocmijg) 与 [Chrome](https://chrome.google.com/webstore/detail/mfceakoacgbocmghhomlooadnkdabpnc) 商店均已上架。
 - 桌面计划应用：Windows 客户端，置顶小窗、贴边收起、V 收起只留顶栏、系统托盘、GitHub 同步、AI 拆分。在 [Releases](https://github.com/0waitgoo/zabox/releases/tag/plan-desktop) 下载安装包。
 
 ## 快速上手
 
-### 在线用（最简单）
+### 装扩展（推荐）
+
+[Edge 扩展商店](https://microsoftedge.microsoft.com/addons/detail/kkjkajpmbplfkbjicconehklkaocmijg) · [Chrome 应用商店](https://chrome.google.com/webstore/detail/mfceakoacgbocmghhomlooadnkdabpnc) —— 装好后打开新标签页就是杂盒。
+
+### 在线用
 
 直接打开 https://zahe.hiitun.top，不用注册，不用装东西。
 
@@ -102,6 +109,11 @@ npm run lint       # 类型检查
 
 按时间倒序，只写已落地的变化。不写没有的版本号。
 
+**2026-12**
+
+- 浏览器扩展在 Edge 与 Chrome 商店均已上架，可直接安装。
+- 界面支持 5 种语言：中文、English、日本語、한국어、Español，首次打开自动读取浏览器语言。
+
 **2026-11-21**
 
 - 时间小组件上线：实时时钟、日期、星期、农历、公网 IP、一句话提醒；海报与气泡两种风格，气泡带轻微浮动动画；默认预设里 2 栏 × 2 行放主页中间。
@@ -124,7 +136,6 @@ npm run lint       # 类型检查
 
 - GitHub OAuth 登录同步上线：不用生成、粘贴令牌，点一次登录授权即可。
 - 计划全窗页、文件工具并入主页、中式色卡小组件、组合卡拖拽合并上线。
-- 导航扩容：优设严选 59 站导入，全站 15 类、137 站。
 - 背景与底色自定义：双色渐变、斑驳光影、深海蓝纯色自选、本地图片背景。
 
 ## 路线图
@@ -132,7 +143,7 @@ npm run lint       # 类型检查
 - [x] GitHub OAuth 登录同步（免令牌）
 - [x] 计划全窗页、文件工具并入主页、组合卡拖拽合并
 - [x] 外观预设、PWA、主域名迁移
-- [ ] 浏览器扩展：Edge 审核中（已提交，等结果）；Chrome 商店待开发者注册后提交
+- [x] 浏览器扩展：Edge 与 Chrome 商店上架
 - [ ] 桌面计划应用：继续修登录与稳定性；应用内自动更新在计划中（需要签名）
 - [ ] 同步：WebDAV、Gitee 适配器在计划中
 - [ ] 组内站点拖动排序、小组件 8 色渐变模板

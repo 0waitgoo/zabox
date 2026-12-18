@@ -94,7 +94,7 @@ export function LangToggle() {
 }
 
 /**
- * 顶栏 LOGO（2026-11-26 用户换新）：用户 2026-12-17 提供的新 LOGO public/logo.png（深紫底蓝猫像素风纸盒、无文字），置于顶栏最左端，
+ * 顶栏 LOGO（2026-11-26 用户换新）：黑白像素猫透明 PNG（2026-12-18 用户定界面用黑白版、宣传用彩色版；深色主题白猫 logo-bw.png、浅色主题黑猫 logo-bw-dark.png，CSS 按 data-theme 切换），置于顶栏最左端，
  * 高度与图标行视觉齐平（28–30px、宽按图比例自动），点击回主页视图。
  * 主页与子页面两处顶栏共用同一组件渲染，位置/尺寸不漂移。
  */
@@ -107,7 +107,8 @@ export function TopLogo({ onClick }: { onClick: () => void }) {
       aria-label={t('topbar.homeTitle')}
       className="shrink-0 flex items-center justify-center transition-opacity duration-300 opacity-90 hover:opacity-100"
     >
-      <img src="/logo.png" alt="" draggable={false} className="h-7 w-7 sm:h-[30px] sm:w-[30px] rounded-md object-cover block select-none" />
+      <img src="/logo-bw.png" alt="" draggable={false} className="logo-bw-on-dark h-7 sm:h-[30px] w-auto block select-none" />
+      <img src="/logo-bw-dark.png" alt="" draggable={false} className="logo-bw-on-light h-7 sm:h-[30px] w-auto select-none" />
     </button>
   );
 }

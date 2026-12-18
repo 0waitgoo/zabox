@@ -74,6 +74,10 @@ body {
   --group-card-rgb: 255 255 255;
   --fade-rgb: 250 250 252;
 }
+/* 界面黑白 LOGO 深浅切换：默认（dark/liquid）白猫，light 黑猫 */
+.logo-bw-on-light { display: none; }
+[data-theme="light"] .logo-bw-on-dark { display: none; }
+[data-theme="light"] .logo-bw-on-light { display: block; }
 
 /* 编组卡（B/C/组合卡）底框：磨砂底 + 描边，alpha 走变量（背景面板滑杆实时控制）。
    B 卡根节点用 .group-card-panel（类自带底色）；C/组合卡卡身用内联同数值底色，
